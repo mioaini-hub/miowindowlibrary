@@ -11,6 +11,9 @@
 <meta name="application-name" content="창가의 서재">
 <meta name="description" content="창가의 서재 — 독서 타이머, 서재 책장, 문장 노트, 독서 달력, 통계를 담은 나만의 독서 기록 웹앱">
 <title>창가의 서재</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 /* ==========================================================================
    창가의 서재 — a sunlit reading nook by an arched window.
@@ -4577,6 +4580,11 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
 else init();
 
 })();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(function(){});
+}
 </script>
 </body>
 </html>

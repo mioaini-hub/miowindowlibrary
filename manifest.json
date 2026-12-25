@@ -1,0 +1,20 @@
+{
+  "name": "창가의 서재",
+  "short_name": "창가의 서재",
+  "description": "창가의 서재 — 독서 타이머, 서재 책장, 문장 노트, 독서 달력, 통계를 담은 나만의 독서 기록 웹앱",
+  "lang": "ko",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F4ECE0",
+  "theme_color": "#F4ECE0",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
