@@ -838,6 +838,35 @@ textarea.quote-inp{font-family:var(--font-title);font-size:15.5px;line-height:1.
 .cover-file-btn input[type=file]{position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; font-size:0}
 .cover-edit .hint{flex-basis:100%; margin:0; font-size:11.5px}
 
+/* ---------- book search (new book sheet) ---------- */
+.bk-search{margin:0 0 14px; padding:12px; border-radius:16px; background:var(--paper); border:1px solid var(--line)}
+.bs-head{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:0 2px 8px}
+.bs-label{font-family:var(--font-title); font-weight:600; font-size:14.5px; color:var(--ink)}
+.bs-opt{font-size:11px; font-weight:700; color:var(--muted)}
+.bs-bar{display:flex; gap:8px; align-items:center}
+.bs-bar .search-wrap{flex:1; min-width:0; margin:0}
+.bs-bar .btn{flex:0 0 auto; min-height:46px; padding:0 16px; border-radius:13px}
+.bs-hint{margin:8px 2px 0; font-size:11.5px; line-height:1.5; color:var(--muted); font-weight:600}
+.bs-notice{margin-top:10px; padding:9px 12px; border-radius:12px; background:var(--sage-soft); color:#3F5035; font-size:12.5px; font-weight:700; line-height:1.5; overflow-wrap:anywhere}
+.bs-notice b{font-weight:800}
+@media (prefers-color-scheme:dark){.bs-notice{color:#C4D6B6}}
+.bs-results{margin-top:10px; display:flex; flex-direction:column; gap:8px; max-height:268px; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding-right:2px}
+.bs-row{display:flex; align-items:center; gap:10px; width:100%; min-width:0; text-align:left; padding:8px 10px; border-radius:14px; background:var(--card); border:1px solid var(--line); transition:transform .12s ease, border-color .15s ease}
+.bs-row:active{transform:scale(.985); border-color:var(--terra)}
+.bs-cover{width:42px; height:60px; border-radius:3px 6px 6px 3px; box-shadow:0 6px 12px -8px rgba(40,24,10,.6), inset 0 0 0 1px rgba(255,255,255,.12)}
+.bs-cover .bk-fallback{font-size:17px}
+.bs-info{flex:1; min-width:0; display:flex; flex-direction:column; gap:1px}
+.bs-title{font-family:var(--font-title); font-weight:600; font-size:14px; line-height:1.32; color:var(--ink); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere}
+.bs-sub{font-size:12px; color:var(--ink2); font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.bs-meta{font-size:11px; color:var(--muted); font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.bs-pick{flex:0 0 auto; width:30px; height:30px; border-radius:50%; display:grid; place-items:center; background:var(--terra-soft); color:var(--terra-d); font-size:17px; font-weight:700; line-height:1}
+.bs-state{display:flex; flex-direction:column; align-items:center; gap:8px; padding:16px 10px; text-align:center; color:var(--muted); font-size:12.5px; font-weight:600; line-height:1.55}
+.bs-spin{width:20px; height:20px; border-radius:50%; border:2.5px solid var(--line); border-top-color:var(--terra); animation:bsSpin .8s linear infinite}
+@keyframes bsSpin{to{transform:rotate(360deg)}}
+.bs-end{margin:2px 0 0; text-align:center; font-size:11.5px; color:var(--muted); font-weight:700}
+.field.bs-pulse .inp{animation:bsPulse 1.5s ease}
+@keyframes bsPulse{0%{box-shadow:0 0 0 0 rgba(196,101,63,0)} 30%{box-shadow:0 0 0 5px rgba(196,101,63,.25)} 100%{box-shadow:0 0 0 0 rgba(196,101,63,0)}}
+
 /* ---------- confirm modal ---------- */
 .modal-backdrop{
   position:fixed; inset:0; z-index:80; display:grid; place-items:center; padding:24px;
@@ -1145,6 +1174,23 @@ textarea.quote-inp{font-family:var(--font-title);font-size:15.5px;line-height:1.
   </div>
   <input type="hidden" id="bkId">
   <input type="hidden" id="bkCover">
+  <!-- 책 검색 (새 책을 추가할 때만 보여요) -->
+  <div class="bk-search" id="bkSearchBlock">
+    <div class="bs-head">
+      <label class="bs-label" for="bkSearchInput">책 검색</label>
+      <span class="bs-opt">직접 입력해도 돼요</span>
+    </div>
+    <div class="bs-bar" role="search">
+      <div class="search-wrap bs-input-wrap">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+        <input id="bkSearchInput" class="inp" type="search" placeholder="제목·저자·ISBN 검색" autocomplete="off" enterkeyhint="search" aria-label="책 검색어">
+      </div>
+      <button class="btn primary sm" id="bkSearchBtn" type="button" data-act="bk-search-go">검색</button>
+    </div>
+    <p class="bs-hint" id="bkSearchHint">책을 찾아 누르면 제목·저자·출판사·표지가 채워져요.</p>
+    <div class="bs-notice" id="bkPickedNotice" role="status" aria-live="polite" hidden></div>
+    <div class="bs-results" id="bkSearchResults" aria-live="polite" hidden></div>
+  </div>
   <div class="cover-edit">
     <span class="bk-cover form-cover" id="bkCoverPreview" aria-hidden="true"></span>
     <div class="cover-edit-side">
@@ -1181,7 +1227,7 @@ textarea.quote-inp{font-family:var(--font-title);font-size:15.5px;line-height:1.
     <input id="bkGenre" class="inp" maxlength="20" placeholder="직접 입력 (예: 만화)" autocomplete="off" aria-label="장르 직접 입력" style="margin-top:8px">
   </div>
   <div class="row2">
-    <div class="field">
+    <div class="field" id="bkPagesField">
       <label for="bkPages">총 쪽수 <small>(선택)</small></label>
       <input id="bkPages" class="inp" type="number" inputmode="numeric" min="1" placeholder="예: 320">
     </div>
@@ -2284,8 +2330,10 @@ function colorOf(id){
 }
 /* 표지: 올린 사진이 있으면 사진을, 없으면 책등 색으로 만든 글자 표지를 그려요. */
 function safeCover(u){
-  u = String(u || '');
-  return /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(u) ? u : '';
+  u = String(u || '').trim();
+  if(/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(u)) return u;
+  if(/^https?:\/\/[^\s"'<>]+$/i.test(u)) return u.replace(/^http:\/\//i, 'https://');
+  return '';
 }
 function coverOf(b){
   if(!b) return '';
@@ -3441,6 +3489,9 @@ function openBookSheet(book, prefill){
   var gInp0 = $('#bkGenre');
   if(gInp0) gInp0.value = GENRES.indexOf(bkDraft.genre) >= 0 ? '' : (bkDraft.genre || '');
   renderCoverPreview();
+  var sb = $('#bkSearchBlock');
+  if(sb) sb.hidden = !!book;
+  resetBookSearch(false);
   openSheet('sheetBook');
 }
 function saveBookForm(){
@@ -3501,6 +3552,178 @@ function saveBookForm(){
   closeSheet();
   renderAll();
   toast(editing ? '책 정보를 저장했어요' : '『' + b.title + '』 서재에 추가했어요');
+}
+
+/* ---------- book search (Kakao Book Search via Cloudflare Worker proxy) ---------- */
+var BOOK_SEARCH_API = 'https://book-search.mioaini.workers.dev/';
+var bkSearch = {q:'', page:1, items:[], loading:false, moreLoading:false, isEnd:true, err:'', errCode:'', moreErr:'', reqId:0, searched:false};
+
+function cleanBookText(s){
+  return String(s == null ? '' : s)
+    .replace(/<[^>]*>/g, '')
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+function httpsBookThumb(u){
+  u = String(u || '').trim();
+  return /^http:\/\//i.test(u) ? u.replace(/^http:\/\//i, 'https://') : u;
+}
+function resetBookSearch(keepQuery){
+  bkSearch.reqId++;
+  bkSearch.q = keepQuery ? bkSearch.q : '';
+  bkSearch.page = 1;
+  bkSearch.items = [];
+  bkSearch.loading = false; bkSearch.moreLoading = false;
+  bkSearch.isEnd = true; bkSearch.err = ''; bkSearch.errCode = ''; bkSearch.moreErr = ''; bkSearch.searched = false;
+  var res = $('#bkSearchResults'); if(res){ res.innerHTML = ''; res.hidden = true; }
+  var notice = $('#bkPickedNotice'); if(notice){ notice.hidden = true; notice.textContent = ''; }
+  var hint = $('#bkSearchHint');
+  if(hint) hint.textContent = '책을 찾아 누르면 제목·저자·출판사·표지가 채워져요.';
+  var btn = $('#bkSearchBtn'); if(btn){ btn.disabled = false; btn.textContent = '검색'; }
+  if(!keepQuery){ var inp = $('#bkSearchInput'); if(inp) inp.value = ''; }
+}
+function bookSearch(query, nextPage){
+  nextPage = !!nextPage;
+  var inp = $('#bkSearchInput');
+  var q = nextPage
+    ? String(bkSearch.q || '').trim()
+    : String(query == null ? (inp ? inp.value : '') : query).trim();
+  if(inp && !nextPage) inp.value = q;
+  if(!q){
+    var h = $('#bkSearchHint'); if(h) h.textContent = '찾을 책 제목이나 저자를 입력해 주세요.';
+    if(inp){ try{ inp.focus(); }catch(e){} }
+    return;
+  }
+  if(nextPage && (bkSearch.loading || bkSearch.moreLoading || bkSearch.isEnd)) return;
+  var page = nextPage ? bkSearch.page + 1 : 1;
+  var rid = ++bkSearch.reqId;
+  bkSearch.q = q; bkSearch.page = page;
+  if(nextPage){
+    bkSearch.moreLoading = true; bkSearch.moreErr = '';
+  } else {
+    bkSearch.loading = true; bkSearch.items = []; bkSearch.isEnd = true; bkSearch.err = ''; bkSearch.errCode = ''; bkSearch.moreErr = '';
+  }
+  bkSearch.searched = true;
+  var notice = $('#bkPickedNotice'); if(notice){ notice.hidden = true; notice.textContent = ''; }
+  renderBookSearch();
+  var url = BOOK_SEARCH_API + '?q=' + encodeURIComponent(q) + '&page=' + page;
+  fetch(url, {headers: {'Accept': 'application/json'}})
+    .then(function(r){
+      if(!r.ok) throw new Error('http_' + r.status);
+      return r.json();
+    })
+    .then(function(d){
+      if(rid !== bkSearch.reqId) return;
+      bkSearch.loading = false; bkSearch.moreLoading = false;
+      var docs = (d && Array.isArray(d.documents)) ? d.documents : [];
+      bkSearch.items = nextPage ? bkSearch.items.concat(docs) : docs;
+      bkSearch.isEnd = !(d && d.meta && d.meta.is_end === false);
+      bkSearch.err = ''; bkSearch.errCode = ''; bkSearch.moreErr = '';
+      renderBookSearch();
+    })
+    .catch(function(err){
+      if(rid !== bkSearch.reqId) return;
+      bkSearch.loading = false; bkSearch.moreLoading = false;
+      var m = /^http_(\d+)$/.exec(String((err && err.message) || ''));
+      var code = m ? m[1] : '';
+      if(nextPage){ bkSearch.moreErr = code || 'network'; }
+      else { bkSearch.err = code || 'network'; bkSearch.errCode = code; }
+      renderBookSearch();
+    });
+}
+function renderBookSearch(){
+  var box = $('#bkSearchResults');
+  if(!box) return;
+  var hint = $('#bkSearchHint');
+  var btn = $('#bkSearchBtn');
+  if(btn){ btn.disabled = bkSearch.loading; btn.textContent = bkSearch.loading ? '찾는 중…' : '검색'; }
+  if(bkSearch.loading){
+    if(hint) hint.textContent = '『' + bkSearch.q + '』 찾는 중…';
+    box.hidden = false;
+    box.innerHTML = '<div class="bs-state"><span class="bs-spin" aria-hidden="true"></span><span>『' + esc(bkSearch.q) + '』 찾는 중…</span></div>';
+    return;
+  }
+  if(bkSearch.err){
+    if(hint) hint.textContent = '검색을 잠시 못 했어요.';
+    box.hidden = false;
+    var msg = bkSearch.err === 'network'
+      ? '검색 결과를 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.'
+      : '검색 서버에 문제가 생겼어요 (HTTP ' + esc(bkSearch.errCode) + ').<br>잠시 뒤 다시 해 보세요.';
+    box.innerHTML = '<div class="bs-state"><span>' + msg + '</span><button type="button" class="btn ghost sm" data-act="bk-search-retry">다시 찾기</button></div>';
+    return;
+  }
+  if(!bkSearch.searched){ box.hidden = true; box.innerHTML = ''; return; }
+  if(!bkSearch.items.length){
+    if(hint) hint.textContent = '검색 결과가 없어요.';
+    box.hidden = false;
+    box.innerHTML = '<div class="bs-state"><span>『' + esc(bkSearch.q) + '』 검색 결과가 없어요.<br>다른 낱말로 찾아보거나 아래에 직접 입력해 주세요.</span></div>';
+    return;
+  }
+  if(hint) hint.textContent = '『' + bkSearch.q + '』 검색 결과 · 누르면 아래 칸이 채워져요.';
+  var html = bkSearch.items.map(function(it, i){
+    var title = cleanBookText(it.title) || '제목 없음';
+    var authors = (Array.isArray(it.authors) ? it.authors : []).map(cleanBookText).filter(Boolean);
+    var pub = cleanBookText(it.publisher);
+    var year = String(it.datetime || '').slice(0, 4);
+    var thumb = httpsBookThumb(it.thumbnail);
+    var c = COLORS[hashStr(title) % COLORS.length];
+    var sub = authors.join(', ');
+    var meta = [pub, year].filter(Boolean).join(' · ');
+    return '<button type="button" class="bs-row" data-act="bk-search-pick" data-idx="' + i + '">' +
+      '<span class="bk-cover bs-cover" aria-hidden="true">' + coverInnerHTML({title: title, color: c.id, cover: thumb}) + '</span>' +
+      '<span class="bs-info">' +
+        '<span class="bs-title">' + esc(title) + '</span>' +
+        (sub ? '<span class="bs-sub">' + esc(sub) + '</span>' : '') +
+        (meta ? '<span class="bs-meta">' + esc(meta) + '</span>' : '') +
+      '</span>' +
+      '<span class="bs-pick" aria-hidden="true">＋</span>' +
+    '</button>';
+  }).join('');
+  if(bkSearch.moreErr){
+    html += '<div class="bs-state"><span>더 불러오지 못했어요.<br>잠시 뒤 다시 해 보세요.</span><button type="button" class="btn ghost sm" data-act="bk-search-more">다시 시도</button></div>';
+  } else if(!bkSearch.isEnd){
+    html += '<button type="button" class="btn ghost sm bs-more" data-act="bk-search-more"' + (bkSearch.moreLoading ? ' disabled' : '') + '>' + (bkSearch.moreLoading ? '불러오는 중…' : '더 보기') + '</button>';
+  } else {
+    html += '<p class="bs-end">마지막 결과예요</p>';
+  }
+  box.hidden = false;
+  box.innerHTML = html;
+}
+function pickBookSearchResult(idx){
+  var it = bkSearch.items[idx];
+  if(!it) return;
+  var title = cleanBookText(it.title);
+  var authors = (Array.isArray(it.authors) ? it.authors : []).map(cleanBookText).filter(Boolean).join(', ');
+  var pub = cleanBookText(it.publisher);
+  var thumb = httpsBookThumb(it.thumbnail);
+  $('#bkTitle').value = title.slice(0, 80);
+  $('#bkAuthor').value = authors.slice(0, 40);
+  $('#bkPublisher').value = pub.slice(0, 40);
+  bkDraft.cover = safeCover(thumb);
+  $('#bkCover').value = bkDraft.cover;
+  $('#bkErr').hidden = true;
+  renderCoverPreview();
+  var box = $('#bkSearchResults'); if(box) box.hidden = true;
+  var notice = $('#bkPickedNotice');
+  if(notice){
+    notice.hidden = false;
+    notice.innerHTML = '『' + esc(title) + '』 정보를 채웠어요. <b>쪽수만 확인해서 입력해 주세요!</b>';
+  }
+  var hint = $('#bkSearchHint'); if(hint) hint.textContent = '다른 책을 찾으려면 다시 검색해 주세요.';
+  toast('쪽수만 확인해서 입력해 주세요!');
+  var pf = $('#bkPagesField');
+  if(pf){
+    setTimeout(function(){
+      try{ pf.scrollIntoView({behavior:'smooth', block:'center'}); }catch(e){ try{ pf.scrollIntoView(); }catch(_e){} }
+      pf.classList.remove('bs-pulse');
+      void pf.offsetWidth;
+      pf.classList.add('bs-pulse');
+    }, 80);
+    var pg = $('#bkPages');
+    if(pg) setTimeout(function(){ try{ pg.focus({preventScroll:true}); }catch(e){ try{ pg.focus(); }catch(_e){} } }, 480);
+  }
 }
 
 /* ---------- detail sheet ---------- */
@@ -4412,6 +4635,10 @@ function onDocClick(e){
     case 'spot-save': saveSpot(); break;
     case 'spot-del': deleteSpot(); break;
     case 'book-add': openBookSheet(null); break;
+    case 'bk-search-go': bookSearch(); break;
+    case 'bk-search-more': bookSearch(null, true); break;
+    case 'bk-search-retry': bookSearch(); break;
+    case 'bk-search-pick': pickBookSearchResult(+el.getAttribute('data-idx')); break;
     case 'discuss-open': openDiscuss(el.getAttribute('data-scope'), el.getAttribute('data-id')); break;
     case 'discuss-copy': discussCopy(); break;
     case 'discuss-ai': discussOpenAI(el.getAttribute('data-url')); break;
@@ -4500,6 +4727,11 @@ function onDocChange(e){
 }
 
 function onDocKeydown(e){
+  if(e.key === 'Enter' && !e.isComposing && e.target && e.target.id === 'bkSearchInput'){
+    e.preventDefault();
+    bookSearch();
+    return;
+  }
   if(e.key === 'Enter' && e.target && e.target.id === 'qtTagCustom'){
     e.preventDefault();
     addCustomTag();
