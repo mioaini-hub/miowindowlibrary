@@ -2,6 +2,7 @@ const ALLOWED = new Set([
   "https://mioaini-hub.github.io",
   "https://miowindowlibrary.pages.dev",
   "https://miowindowlibrary.libmio.workers.dev",
+  "https://windowlibrary.libmio.workers.dev",
 ]);
 
 export default {
