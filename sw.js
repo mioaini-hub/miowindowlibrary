@@ -3,7 +3,7 @@
    - 이미지·mp3: cache-first (한 번 받은 것은 캐시에서)
    - 그 밖의 같은 출처 파일: network-first → 캐시 fallback
    이미지/mp3를 바꿔 넣으면 CACHE 이름의 v1을 올려 주세요. */
-var CACHE = 'miowindowlibrary-pwa-v2';
+var CACHE = 'miowindowlibrary-pwa-v3';
 var CORE = [
   './',
   './index.html',
